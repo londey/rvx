@@ -4,9 +4,7 @@
 
 use crate::bus::{AccessSize, Bus, BusError};
 use crate::cpu::CpuState;
-use crate::decode::{
-    alu_imm_op, alu_reg_op, branch_op, load_op, store_op, system_op, Instruction,
-};
+use crate::decode::{Instruction, alu_imm_op, alu_reg_op, branch_op, load_op, store_op, system_op};
 
 #[cfg(feature = "ext_m")]
 use crate::decode::muldiv_op;
@@ -85,6 +83,7 @@ pub enum ExecResult {
 /// Execute a single instruction.
 ///
 /// Returns the execution result indicating how to proceed.
+#[allow(clippy::too_many_lines)] // One match arm per instruction type is clearest
 pub fn execute(cpu: &mut CpuState, bus: &mut Bus, insn: &Instruction) -> ExecResult {
     match insn {
         Instruction::Lui { rd, imm } => {
@@ -219,23 +218,11 @@ pub fn execute(cpu: &mut CpuState, bus: &mut Bus, insn: &Instruction) -> ExecRes
         } => {
             let a = cpu.read_reg(*rs1);
             let b = *imm as u32;
-            let shamt = (b & 0x1f) as u32;
+            let shamt = b & 0x1f;
             let result = match *funct3 {
                 alu_imm_op::ADDI => a.wrapping_add(b),
-                alu_imm_op::SLTI => {
-                    if (a as i32) < (*imm) {
-                        1
-                    } else {
-                        0
-                    }
-                }
-                alu_imm_op::SLTIU => {
-                    if a < b {
-                        1
-                    } else {
-                        0
-                    }
-                }
+                alu_imm_op::SLTI => u32::from((a as i32) < *imm),
+                alu_imm_op::SLTIU => u32::from(a < b),
                 alu_imm_op::XORI => a ^ b,
                 alu_imm_op::ORI => a | b,
                 alu_imm_op::ANDI => a & b,
@@ -269,20 +256,8 @@ pub fn execute(cpu: &mut CpuState, bus: &mut Bus, insn: &Instruction) -> ExecRes
                 (alu_reg_op::ADD_SUB, 0x00) => a.wrapping_add(b),
                 (alu_reg_op::ADD_SUB, 0x20) => a.wrapping_sub(b),
                 (alu_reg_op::SLL, 0x00) => a << shamt,
-                (alu_reg_op::SLT, 0x00) => {
-                    if (a as i32) < (b as i32) {
-                        1
-                    } else {
-                        0
-                    }
-                }
-                (alu_reg_op::SLTU, 0x00) => {
-                    if a < b {
-                        1
-                    } else {
-                        0
-                    }
-                }
+                (alu_reg_op::SLT, 0x00) => u32::from((a as i32) < (b as i32)),
+                (alu_reg_op::SLTU, 0x00) => u32::from(a < b),
                 (alu_reg_op::XOR, 0x00) => a ^ b,
                 (alu_reg_op::SRX, 0x00) => a >> shamt,
                 (alu_reg_op::SRX, 0x20) => ((a as i32) >> shamt) as u32,

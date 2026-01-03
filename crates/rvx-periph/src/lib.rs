@@ -32,7 +32,6 @@
 //! }
 //! ```
 
-
 #![deny(unsafe_code)]
 #![cfg_attr(all(not(debug_assertions), not(test)), deny(clippy::all))]
 #![cfg_attr(all(not(debug_assertions), not(test)), deny(clippy::pedantic))]

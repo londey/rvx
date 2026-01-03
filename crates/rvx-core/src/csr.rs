@@ -127,14 +127,11 @@ impl CsrFile {
     #[must_use]
     pub fn read(&self, addr: u16, cycle: u64, instret: u64) -> Option<u32> {
         match addr {
-            // Machine Information (read-only, hardcoded)
-            addr::MVENDORID => Some(0), // Non-commercial
-            addr::MARCHID => Some(0),
-            addr::MIMPID => Some(0),
-            addr::MHARTID => Some(0), // Single hart
+            // Machine Information (read-only, hardcoded to 0 = non-commercial/single hart)
+            addr::MVENDORID | addr::MARCHID | addr::MIMPID | addr::MHARTID => Some(0),
 
             // Machine ISA (read-only)
-            addr::MISA => Some(self.misa()),
+            addr::MISA => Some(Self::misa()),
 
             // Machine Trap Setup
             addr::MSTATUS => Some(self.mstatus),
@@ -163,9 +160,6 @@ impl CsrFile {
     /// Returns `false` for read-only or unimplemented CSRs.
     pub fn write(&mut self, addr: u16, value: u32) -> bool {
         match addr {
-            // Read-only registers
-            addr::MVENDORID | addr::MARCHID | addr::MIMPID | addr::MHARTID | addr::MISA => false,
-
             // Machine Trap Setup
             addr::MSTATUS => {
                 // Only certain bits are writable
@@ -207,16 +201,14 @@ impl CsrFile {
                 true
             }
 
-            // Counters (read-only in this implementation)
-            addr::MCYCLE | addr::MCYCLEH | addr::MINSTRET | addr::MINSTRETH => false,
-
+            // All other CSRs (including counters) are read-only or unimplemented
             _ => false,
         }
     }
 
     /// Generate MISA value based on enabled features.
     #[must_use]
-    fn misa(&self) -> u32 {
+    fn misa() -> u32 {
         let mut misa: u32 = 0b01 << 30; // MXL = 1 (32-bit)
 
         // Base ISA

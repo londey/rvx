@@ -48,7 +48,7 @@ impl InterruptController {
     /// Process multiple interrupt signals.
     pub fn process_signals(&mut self, signals: &[IrqSignal]) {
         for signal in signals {
-            self.signal(signal.clone());
+            self.signal(*signal);
         }
     }
 
@@ -90,16 +90,25 @@ impl InterruptController {
         }
 
         // Find highest priority pending interrupt
+        self.find_highest_priority_pending(hw_pending)
+    }
+
+    /// Find the highest priority pending interrupt above threshold.
+    fn find_highest_priority_pending(&self, pending_mask: u32) -> Option<u8> {
         let mut best_irq: Option<u8> = None;
         let mut best_priority: u8 = 0;
 
         for i in 0..32 {
-            if (hw_pending >> i) & 1 != 0 {
-                let priority = self.priorities[i];
-                if priority > self.threshold && priority > best_priority {
-                    best_priority = priority;
-                    best_irq = Some(i as u8);
-                }
+            let is_pending = (pending_mask >> i) & 1 != 0;
+            if !is_pending {
+                continue;
+            }
+            let priority = self.priorities[i];
+            let above_threshold = priority > self.threshold;
+            let is_higher_priority = priority > best_priority;
+            if above_threshold && is_higher_priority {
+                best_priority = priority;
+                best_irq = Some(i as u8);
             }
         }
 

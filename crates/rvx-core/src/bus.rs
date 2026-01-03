@@ -73,7 +73,7 @@ pub enum BusError {
 pub type BusResult<T> = Result<T, BusError>;
 
 /// Interrupt signal from a peripheral.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct IrqSignal {
     /// IRQ number (0-31 typically).
     pub irq_num: u8,
@@ -301,34 +301,31 @@ impl Bus {
         let new_range = peripheral.address_range();
 
         // Check for overlaps with ROM
-        if ranges_overlap(&new_range, &self.rom.range()) {
-            panic!(
-                "Peripheral {} (0x{:08X}..0x{:08X}) overlaps with ROM",
-                peripheral.name(),
-                new_range.start,
-                new_range.end
-            );
-        }
+        assert!(
+            !ranges_overlap(&new_range, &self.rom.range()),
+            "Peripheral {} (0x{:08X}..0x{:08X}) overlaps with ROM",
+            peripheral.name(),
+            new_range.start,
+            new_range.end
+        );
 
         // Check for overlaps with RAM
-        if ranges_overlap(&new_range, &self.ram.range()) {
-            panic!(
-                "Peripheral {} (0x{:08X}..0x{:08X}) overlaps with RAM",
-                peripheral.name(),
-                new_range.start,
-                new_range.end
-            );
-        }
+        assert!(
+            !ranges_overlap(&new_range, &self.ram.range()),
+            "Peripheral {} (0x{:08X}..0x{:08X}) overlaps with RAM",
+            peripheral.name(),
+            new_range.start,
+            new_range.end
+        );
 
         // Check for overlaps with other peripherals
         for existing in &self.peripherals {
-            if ranges_overlap(&new_range, &existing.address_range()) {
-                panic!(
-                    "Peripheral {} overlaps with {}",
-                    peripheral.name(),
-                    existing.name()
-                );
-            }
+            assert!(
+                !ranges_overlap(&new_range, &existing.address_range()),
+                "Peripheral {} overlaps with {}",
+                peripheral.name(),
+                existing.name()
+            );
         }
 
         self.peripherals.push(peripheral);
@@ -482,7 +479,10 @@ mod tests {
         // RAM read/write
         bus.write(0x2000_0000, AccessSize::Word, 0x1234_5678)
             .unwrap();
-        assert_eq!(bus.read(0x2000_0000, AccessSize::Word).unwrap(), 0x1234_5678);
+        assert_eq!(
+            bus.read(0x2000_0000, AccessSize::Word).unwrap(),
+            0x1234_5678
+        );
 
         // ROM write should fail
         let result = bus.write(0x0000_0000, AccessSize::Word, 0xFFFF);

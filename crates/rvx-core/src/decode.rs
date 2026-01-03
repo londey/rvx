@@ -394,13 +394,19 @@ fn extract_j_imm(bits: u32) -> i32 {
 
 /// Disassemble an instruction to a string.
 #[must_use]
+#[allow(clippy::too_many_lines)] // One match arm per instruction type is clearest
 pub fn disassemble(insn: &Instruction) -> String {
-
     match insn {
-        Instruction::Lui { rd, imm } => format!("lui x{}, 0x{:x}", rd, imm >> 12),
-        Instruction::Auipc { rd, imm } => format!("auipc x{}, 0x{:x}", rd, imm >> 12),
-        Instruction::Jal { rd, imm } => format!("jal x{}, {}", rd, imm),
-        Instruction::Jalr { rd, rs1, imm } => format!("jalr x{}, {}(x{})", rd, imm, rs1),
+        Instruction::Lui { rd, imm } => {
+            let upper = imm >> 12;
+            format!("lui x{rd}, 0x{upper:x}")
+        }
+        Instruction::Auipc { rd, imm } => {
+            let upper = imm >> 12;
+            format!("auipc x{rd}, 0x{upper:x}")
+        }
+        Instruction::Jal { rd, imm } => format!("jal x{rd}, {imm}"),
+        Instruction::Jalr { rd, rs1, imm } => format!("jalr x{rd}, {imm}(x{rs1})"),
 
         Instruction::Branch {
             funct3,
@@ -417,7 +423,7 @@ pub fn disassemble(insn: &Instruction) -> String {
                 branch_op::BGEU => "bgeu",
                 _ => "b???",
             };
-            format!("{} x{}, x{}, {}", op, rs1, rs2, imm)
+            format!("{op} x{rs1}, x{rs2}, {imm}")
         }
 
         Instruction::Load {
@@ -434,7 +440,7 @@ pub fn disassemble(insn: &Instruction) -> String {
                 load_op::LHU => "lhu",
                 _ => "l???",
             };
-            format!("{} x{}, {}(x{})", op, rd, imm, rs1)
+            format!("{op} x{rd}, {imm}(x{rs1})")
         }
 
         Instruction::Store {
@@ -449,7 +455,7 @@ pub fn disassemble(insn: &Instruction) -> String {
                 store_op::SW => "sw",
                 _ => "s???",
             };
-            format!("{} x{}, {}(x{})", op, rs2, imm, rs1)
+            format!("{op} x{rs2}, {imm}(x{rs1})")
         }
 
         Instruction::OpImm {
@@ -475,7 +481,7 @@ pub fn disassemble(insn: &Instruction) -> String {
                 }
                 _ => "???i",
             };
-            format!("{} x{}, x{}, {}", op, rd, rs1, imm)
+            format!("{op} x{rd}, x{rs1}, {imm}")
         }
 
         Instruction::Op {
@@ -498,7 +504,7 @@ pub fn disassemble(insn: &Instruction) -> String {
                 (alu_reg_op::AND, 0x00) => "and",
                 _ => "???",
             };
-            format!("{} x{}, x{}, x{}", op, rd, rs1, rs2)
+            format!("{op} x{rd}, x{rs1}, x{rs2}")
         }
 
         #[cfg(feature = "ext_m")]
@@ -519,10 +525,10 @@ pub fn disassemble(insn: &Instruction) -> String {
                 muldiv_op::REMU => "remu",
                 _ => "m???",
             };
-            format!("{} x{}, x{}, x{}", op, rd, rs1, rs2)
+            format!("{op} x{rd}, x{rs1}, x{rs2}")
         }
 
-        Instruction::Fence { pred, succ } => format!("fence {}, {}", pred, succ),
+        Instruction::Fence { pred, succ } => format!("fence {pred}, {succ}"),
 
         Instruction::System {
             funct3,
@@ -536,7 +542,7 @@ pub fn disassemble(insn: &Instruction) -> String {
                     0x001 => "ebreak".into(),
                     0x302 => "mret".into(),
                     0x105 => "wfi".into(),
-                    _ => format!("system 0x{:03x}", csr),
+                    _ => format!("system 0x{csr:03x}"),
                 }
             } else {
                 let op = match *funct3 {
@@ -548,14 +554,14 @@ pub fn disassemble(insn: &Instruction) -> String {
                     system_op::CSRRCI => "csrrci",
                     _ => "csr???",
                 };
-                format!("{} x{}, 0x{:03x}, x{}", op, rd, csr, rs1)
+                format!("{op} x{rd}, 0x{csr:03x}, x{rs1}")
             }
         }
 
         #[cfg(feature = "ext_c")]
         Instruction::Compressed(_) => "c.???".into(),
 
-        Instruction::Invalid(bits) => format!("invalid 0x{:08x}", bits),
+        Instruction::Invalid(bits) => format!("invalid 0x{bits:08x}"),
     }
 }
 
