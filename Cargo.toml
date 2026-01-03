@@ -1,0 +1,52 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/rvx-core",
+    "crates/rvx-debug",
+    "crates/rvx-periph",
+    "crates/rvx-niosv",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/yourusername/rvx"
+rust-version = "1.85"
+
+[workspace.dependencies]
+# Internal crates
+rvx-core = { path = "crates/rvx-core" }
+rvx-debug = { path = "crates/rvx-debug" }
+rvx-periph = { path = "crates/rvx-periph" }
+rvx-niosv = { path = "crates/rvx-niosv" }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+
+# SVD parsing
+svd-parser = "0.14"
+svd-rs = "0.14"
+
+# Binary loading
+goblin = "0.8"
+
+# Utilities
+thiserror = "2.0"
+log = "0.4"
+env_logger = "0.11"
+bitvec = "1.0"
+
+# Testing
+pretty_assertions = "1.4"
+
+[workspace.lints.rust]
+unsafe_code = "warn"
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = "warn"
+pedantic = "warn"
+nursery = "warn"
