@@ -3,6 +3,9 @@
 //! Decodes 32-bit instruction words into the `Instruction` enum.
 //! Supports RV32I base ISA with optional M and C extensions.
 
+// Opcode patterns like 0b0110111 are clearer without underscores
+#![allow(clippy::unreadable_literal)]
+
 use serde::{Deserialize, Serialize};
 
 /// Decoded RISC-V instruction.

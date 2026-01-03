@@ -28,8 +28,8 @@
 #![allow(clippy::cast_possible_truncation)] // Pervasive in 32-bit simulator
 #![allow(clippy::cast_sign_loss)] // Pervasive in 32-bit simulator
 #![allow(clippy::cast_possible_wrap)] // Pervasive in 32-bit simulator
-#![allow(clippy::cast_lossless)] // u8 as u32 is fine, .into() is verbose
-#![allow(clippy::unreadable_literal)] // RISC-V opcode patterns match spec
+#![allow(clippy::cast_lossless)]
+// u8 as u32 is fine, .into() is verbose
 // Temporarily allow during development - should be addressed
 #![allow(clippy::missing_const_for_fn)] // TODO: add const systematically
 #![allow(clippy::missing_errors_doc)] // TODO: document error conditions
