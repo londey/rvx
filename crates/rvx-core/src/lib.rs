@@ -34,8 +34,6 @@
 #![allow(clippy::missing_panics_doc)]
 #![allow(dead_code)]
 
-extern crate alloc;
-
 pub mod bus;
 pub mod cpu;
 pub mod csr;
@@ -44,9 +42,11 @@ pub mod execute;
 pub mod interrupt;
 
 // Re-export main types at crate root
-pub use bus::{AccessSize, Bus, BusConfig, BusError, BusResult, Peripheral, PeripheralSnapshot};
+pub use bus::{
+    AccessSize, Bus, BusConfig, BusError, BusResult, IrqSignal, Peripheral, PeripheralSnapshot,
+};
 pub use cpu::CpuState;
 pub use csr::CsrFile;
-pub use decode::{Instruction, decode};
-pub use execute::{Exception, ExecResult};
-pub use interrupt::{InterruptController, IrqSignal};
+pub use decode::{decode, Instruction};
+pub use execute::{Exception, ExecResult, execute};
+pub use interrupt::InterruptController;

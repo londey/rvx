@@ -5,11 +5,8 @@
 //! - `Bus` for routing memory accesses to the appropriate handler
 //! - RAM and ROM region management
 
-use alloc::boxed::Box;
-use alloc::string::String;
-use alloc::vec::Vec;
-use core::any::Any;
-use core::ops::Range;
+use std::any::Any;
+use std::ops::Range;
 
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -190,7 +187,7 @@ impl MemoryRegion {
     pub fn new(base: u32, size: u32, read_only: bool) -> Self {
         Self {
             base,
-            data: alloc::vec![0; size as usize],
+            data: vec![0; size as usize],
             read_only,
         }
     }

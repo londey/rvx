@@ -394,8 +394,7 @@ fn extract_j_imm(bits: u32) -> i32 {
 
 /// Disassemble an instruction to a string.
 #[must_use]
-pub fn disassemble(insn: &Instruction) -> alloc::string::String {
-    use alloc::format;
+pub fn disassemble(insn: &Instruction) -> String {
 
     match insn {
         Instruction::Lui { rd, imm } => format!("lui x{}, 0x{:x}", rd, imm >> 12),
