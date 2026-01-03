@@ -1,0 +1,31 @@
+[package]
+name = "rvx-periph"
+description = "Peripheral models and SVD integration for rvx RISC-V simulator"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["uart", "timer", "gpio"]
+uart = []
+timer = []
+gpio = []
+svd = ["dep:svd-parser", "dep:svd-rs"]
+
+[dependencies]
+rvx-core = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+
+# Optional SVD support
+svd-parser = { workspace = true, optional = true }
+svd-rs = { workspace = true, optional = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+
+[lints]
+workspace = true

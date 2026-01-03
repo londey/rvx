@@ -1,0 +1,32 @@
+[package]
+name = "rvx-niosv"
+description = "Intel NIOS-V softcore configuration and peripherals for rvx"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+default = []
+
+[dependencies]
+rvx-core = { workspace = true }
+rvx-debug = { workspace = true }
+rvx-periph = { workspace = true }
+serde = { workspace = true }
+toml = { workspace = true }
+goblin = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+env_logger = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+
+[[bin]]
+name = "rvx-niosv"
+path = "src/main.rs"
+
+[lints]
+workspace = true

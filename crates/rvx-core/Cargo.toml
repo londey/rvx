@@ -1,0 +1,36 @@
+[package]
+name = "rvx-core"
+description = "RISC-V instruction set simulator core: CPU state, decoder, executor, memory bus"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["rv32i", "ext_m", "ext_zicsr"]
+
+# Base ISA variants
+rv32i = []          # RV32I base integer (32 registers)
+rv32e = []          # RV32E embedded (16 registers)
+
+# Standard extensions
+ext_m = []          # M: Integer multiply/divide
+ext_c = []          # C: Compressed instructions
+ext_zicsr = []      # Zicsr: CSR instructions
+
+# Debug features
+trace = []          # Enable instruction tracing hooks
+
+[dependencies]
+serde = { workspace = true }
+thiserror = { workspace = true }
+log = { workspace = true }
+bitvec = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true
