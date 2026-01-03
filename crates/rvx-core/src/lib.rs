@@ -23,7 +23,16 @@
 //! sim.run();
 //! ```
 
-#![cfg_attr(not(test), no_std)]
+#![deny(unsafe_code)]
+#![cfg_attr(all(not(debug_assertions), not(test)), deny(clippy::all))]
+#![cfg_attr(all(not(debug_assertions), not(test)), deny(clippy::pedantic))]
+#![cfg_attr(all(not(debug_assertions), not(test)), deny(missing_docs))]
+// Allow some pedantic lints that are too strict for this project
+#![allow(clippy::module_name_repetitions)]
+#![allow(clippy::must_use_candidate)]
+#![allow(clippy::missing_errors_doc)]
+#![allow(clippy::missing_panics_doc)]
+#![allow(dead_code)]
 
 extern crate alloc;
 
@@ -38,6 +47,6 @@ pub mod interrupt;
 pub use bus::{AccessSize, Bus, BusConfig, BusError, BusResult, Peripheral, PeripheralSnapshot};
 pub use cpu::CpuState;
 pub use csr::CsrFile;
-pub use decode::{decode, Instruction};
-pub use execute::{ExecResult, Exception};
+pub use decode::{Instruction, decode};
+pub use execute::{Exception, ExecResult};
 pub use interrupt::{InterruptController, IrqSignal};

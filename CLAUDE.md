@@ -153,12 +153,6 @@ trait Peripheral: Send {
 - Use `pretty_assertions` for better diff output
 - Test both success and error paths
 
-### no_std Compatibility
-
-- `rvx-core`, `rvx-debug`, `rvx-periph` are `#![no_std]` compatible
-- Use `alloc` crate for heap allocations
-- Only `rvx-niosv` (the binary) requires `std`
-
 ## Current Focus
 
 **Immediate next steps:**
